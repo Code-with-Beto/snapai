@@ -22,12 +22,18 @@ export default {
     // Keep these as external dependencies
     '@oclif/core': '@oclif/core',
     '@oclif/plugin-help': '@oclif/plugin-help',
+    '@agentpond/files-sdk': '@agentpond/files-sdk',
+    '@agentpond/otel': '@agentpond/otel',
+    '@opentelemetry/api': '@opentelemetry/api',
+    '@opentelemetry/sdk-node': '@opentelemetry/sdk-node',
+    '@opentelemetry/sdk-trace-base': '@opentelemetry/sdk-trace-base',
     '@google/genai': '@google/genai',
     'openai': 'openai',
     'mime': 'mime',
     'fs-extra': 'fs-extra',
     'chalk': 'chalk',
     'sharp': 'sharp',
+    'files-sdk': 'files-sdk',
     'fs': 'fs',
     'path': 'path',
     'os': 'os'

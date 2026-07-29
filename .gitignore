@@ -193,3 +193,6 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Local AgentPond trace data
+.agentpond

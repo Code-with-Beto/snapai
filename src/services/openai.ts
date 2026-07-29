@@ -2,6 +2,7 @@ import OpenAI from "openai";
 import { ConfigService } from "./config.js";
 import type { IconGenerationOptions, OpenAIImageModel } from "../types.js";
 import type { ImageGenerateParams } from "openai/resources/images.js";
+import { traceOpenAIImageGeneration } from "../telemetry/agentpond.js";
 
 export class OpenAIService {
   /**
@@ -101,7 +102,17 @@ export class OpenAIService {
       requestParams.output_compression = outputCompression;
     }
 
-    const response = await client.images.generate(requestParams);
+    const response = await traceOpenAIImageGeneration(
+      {
+        model: resolvedModelId,
+        size,
+        quality,
+        background,
+        outputFormat,
+        numImages,
+      },
+      () => client.images.generate(requestParams)
+    );
 
     if (!response.data || response.data.length === 0) {
       throw new Error("Failed to generate image");

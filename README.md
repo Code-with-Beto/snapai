@@ -30,7 +30,7 @@ Generate app icon artwork and Google Play feature graphics from the terminal wit
 - Built-in styles, custom style hints, and raw prompt control
 - Prompt previews before spending API credits
 - Multiple variations with supported models
-- No SnapAI account, backend, telemetry, or tracking
+- No SnapAI account, backend, or tracking; optional local traces stay user-owned
 
 ## Quick start
 
@@ -187,6 +187,20 @@ SnapAI is built by [Code with Beto](https://codewithbeto.dev), where I teach dev
 - SnapAI does not run a backend or collect prompts and images.
 - Local configuration is only created when you save a key.
 - Use environment variables or repository secrets in CI, and never commit API keys.
+
+Optional [AgentPond](https://github.com/marcusschiesser/agentpond) tracing can
+record OpenAI image generation metadata in a store you control:
+
+```bash
+npx agentpond init
+npx agentpond env init local --provider fs --root .agentpond/envs/local/objects
+AGENTPOND_ENABLED=true FILES_SDK_PROVIDER=fs \
+  FILES_SDK_ROOT=.agentpond/envs/local/objects npx snapai icon --prompt "..."
+```
+
+Tracing is disabled unless `AGENTPOND_ENABLED=true`. Prompts, generated images,
+API keys, and provider endpoints are never added to traces; only operational
+metadata such as model, image options, timing, and status is recorded.
 
 Read the full [configuration and security guide](docs/CONFIGURATION.md).
 
