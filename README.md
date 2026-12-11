@@ -114,7 +114,7 @@ npx snapai icon --prompt "fitness tracker with a heart-rate symbol"
 # Three high-quality variations
 npx snapai icon \
   --prompt "premium banking app with a secure lock" \
-  --model gpt-2 \
+  --model gpt-image-2.6-flare \
   --quality high \
   -n 3
 
@@ -153,14 +153,15 @@ npx snapai fg \
 
 | SnapAI option | Provider model | Commands | Notes |
 | --- | --- | --- | --- |
-| `gpt-2` | OpenAI `gpt-image-2` | Icon, feature graphic | Default; no transparent background |
+| `gpt-image-2.6-flare` | OpenAI `gpt-image-2.6-flare` | Icon, feature graphic | Default for direct OpenAI |
+| `gpt-2` | OpenAI `gpt-image-2` | Icon, feature graphic | Default for compatible gateways; no transparent background |
 | `gpt-1.5` | OpenAI `gpt-image-1.5` | Icon, feature graphic | Previous OpenAI generation |
 | `gpt-1` | OpenAI `gpt-image-1` | Icon, feature graphic | Previous OpenAI generation |
 | `banana` | Gemini `gemini-2.5-flash-image` | Icon, feature graphic | One image |
 | `banana-2` | Gemini `gemini-3.1-flash-image-preview` | Icon, feature graphic | One image, optional thinking level |
 | `banana --pro` | Gemini `gemini-3-pro-image-preview` | Icon, feature graphic | Multiple images and 1K/2K/4K quality |
 
-The official `gpt-image-2` model ID and its `gpt-image-2-2026-04-21` snapshot are also accepted.
+The `gpt` alias follows the default for the configured endpoint. On the direct OpenAI API, use the new default before `gpt-image-2` and its snapshot retire on February 10, 2027. Explicit model selections are not rewritten.
 
 For provider-specific behavior and examples, see the [icon guide](docs/ICON_GENERATION.md#models) and [feature graphic guide](docs/FEATURE_GRAPHICS.md#choose-a-model).
 
