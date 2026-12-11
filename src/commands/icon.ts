@@ -13,7 +13,7 @@ import { stdin as input, stdout as output } from "node:process";
 
 export default class IconCommand extends Command {
   static description =
-    "Generate AI-powered app icons using OpenAI (gpt-2/gpt-1.5/gpt-1) or Gemini (banana / banana-2)";
+    "Generate AI-powered app icons using OpenAI or Gemini (banana / banana-2)";
 
   static examples = [
     // Basic usage
@@ -22,7 +22,7 @@ export default class IconCommand extends Command {
     "",
     // OpenAI
     '<%= config.bin %> <%= command.id %> --prompt "best quality" --model gpt-1.5 -n 3 -q high',
-    '<%= config.bin %> <%= command.id %> --prompt "minimal 3D star" --model gpt-2',
+    '<%= config.bin %> <%= command.id %> --prompt "minimal 3D star" --model gpt-image-2.6-flare',
     "",
     // Gemini
     '<%= config.bin %> <%= command.id %> --prompt "modern app icon" --model banana',
@@ -86,9 +86,10 @@ export default class IconCommand extends Command {
     model: Flags.string({
       char: "m",
       description:
-        'Model: OpenAI ("gpt-2", "gpt-1.5", or "gpt-1") or Gemini ("banana" or "banana-2"). Official GPT Image 2 IDs are also accepted.',
-      default: "gpt-2",
+        "Image model. Defaults to gpt-image-2.6-flare on OpenAI, or gpt-2 on a compatible endpoint. Gemini: banana or banana-2.",
+      default: "gpt",
       options: [
+        "gpt-image-2.6-flare",
         "gpt-2",
         "gpt-1.5",
         "gpt-1",
@@ -241,12 +242,12 @@ export default class IconCommand extends Command {
         );
       }
 
-      const modelFlag = flags.model as string;
+      const modelFlag = flags.model;
       const normalizedModelFlag =
         String(modelFlag || "")
           .trim()
           .toLowerCase() === "gpt"
-          ? "gpt-2"
+          ? await OpenAIService.getDefaultImageModel()
           : modelFlag;
       const provider: "banana" | "openai" =
         normalizedModelFlag === "banana" || normalizedModelFlag === "banana-2"
@@ -338,7 +339,7 @@ export default class IconCommand extends Command {
           }
         } else {
           const openaiQuality = this.resolveOpenAIQuality(qualityInput);
-          OpenAIService.validateGenerationOptions({
+          await OpenAIService.validateGenerationOptions({
             prompt: finalPrompt,
             model: openaiModel,
             quality: openaiQuality,
@@ -516,7 +517,7 @@ export default class IconCommand extends Command {
         return;
       }
 
-      // OpenAI (gpt-2 / gpt-1.5 / gpt-1)
+      // OpenAI
       const openaiQuality = this.resolveOpenAIQuality(qualityInput);
       const outputFormat = flags["output-format"] as "png" | "jpeg" | "webp";
       const imageBase64Array = await OpenAIService.generateIcon({
