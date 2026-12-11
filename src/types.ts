@@ -9,6 +9,7 @@ export type OpenAIImageModel =
   | 'gpt'
   | 'gpt-1'
   | 'gpt-1.5'
+  | 'gpt-image-2.6-flare'
   | 'gpt-2'
   | 'gpt-image-2'
   | 'gpt-image-2-2026-04-21';
