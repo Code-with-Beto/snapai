@@ -40,6 +40,7 @@ npx snapai fg \
 
 Feature graphics support:
 
+- `gpt-image-2.6-flare` using OpenAI GPT Image 2.6 Flare
 - `gpt-2` using OpenAI `gpt-image-2`
 - `gpt-1.5` using OpenAI `gpt-image-1.5`
 - `gpt-1` using OpenAI `gpt-image-1`
@@ -47,12 +48,12 @@ Feature graphics support:
 - `banana-2` using Gemini `gemini-3.1-flash-image-preview`
 - `banana --pro` using Gemini `gemini-3-pro-image-preview`
 
-`gpt-2` is the default and SnapAI's friendly alias for `gpt-image-2`. The official `gpt-image-2` ID and `gpt-image-2-2026-04-21` snapshot are also accepted. SnapAI requests a native `1280x640` GPT Image 2 canvas before cropping and resizing it to the required `1024x500` output.
+`gpt-image-2.6-flare` is the default on the direct OpenAI API. Custom OpenAI-compatible endpoints retain the `gpt-2` default, which aliases `gpt-image-2`. Both request a native `1280x640` canvas before cropping and resizing to `1024x500`.
 
 ```bash
 npx snapai fg \
   --prompt "weather app with dramatic clouds and clear negative space" \
-  --model gpt-2
+  --model gpt-image-2.6-flare
 ```
 
 ## Format and variations
@@ -62,7 +63,7 @@ Google Play feature graphics can be written as PNG or JPEG. WebP is intentionall
 ```bash
 npx snapai fg \
   --prompt "travel planner with a warm editorial style" \
-  --model gpt-2 \
+  --model gpt-image-2.6-flare \
   --output-format jpeg \
   --output-compression 85
 ```
