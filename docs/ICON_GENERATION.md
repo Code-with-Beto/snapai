@@ -61,7 +61,8 @@ For the complete platform workflow and advanced Expo icon setup, read the [App I
 
 | SnapAI option | Provider model | Variations | Notes |
 | --- | --- | ---: | --- |
-| `--model gpt-2` | `gpt-image-2` | Up to 10 | Default OpenAI model; no transparent backgrounds |
+| `--model gpt-image-2.6-flare` | `gpt-image-2.6-flare` | Up to 10 | Default on direct OpenAI |
+| `--model gpt-2` | `gpt-image-2` | Up to 10 | Default on compatible gateways; no transparent backgrounds |
 | `--model gpt-1.5` | `gpt-image-1.5` | Up to 10 | Previous OpenAI generation |
 | `--model gpt-1` | `gpt-image-1` | Up to 10 | Previous OpenAI generation |
 | `--model banana` | `gemini-2.5-flash-image` | 1 | Fast Gemini generation |
