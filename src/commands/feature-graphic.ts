@@ -57,9 +57,10 @@ export default class FeatureGraphicCommand extends Command {
     model: Flags.string({
       char: "m",
       description:
-        'Model: OpenAI ("gpt-2", "gpt-1.5", or "gpt-1") or Gemini ("banana" or "banana-2")',
-      default: "gpt-2",
+        "Image model. Defaults to gpt-image-2.6-flare on OpenAI, or gpt-2 on a compatible endpoint. Gemini: banana or banana-2.",
+      default: "gpt",
       options: [
+        "gpt-image-2.6-flare",
         "gpt-2",
         "gpt-1.5",
         "gpt-1",
@@ -180,10 +181,10 @@ export default class FeatureGraphicCommand extends Command {
         }
       }
 
-      const modelFlag = flags.model as string;
+      const modelFlag = flags.model;
       const normalizedModelFlag =
         String(modelFlag || "").trim().toLowerCase() === "gpt"
-          ? "gpt-2"
+          ? await OpenAIService.getDefaultImageModel()
           : modelFlag;
       const provider: "banana" | "openai" =
         normalizedModelFlag === "banana" || normalizedModelFlag === "banana-2"
@@ -230,7 +231,7 @@ export default class FeatureGraphicCommand extends Command {
       const requestedN = flags.n;
       const outputFormat = flags["output-format"] as "png" | "jpeg";
       const openaiGenerationSize =
-        openaiModel && OpenAIService.isGptImage2Model(openaiModel)
+        openaiModel && OpenAIService.supportsCustomSize(openaiModel)
           ? "1280x640"
           : "1536x1024";
 
@@ -254,7 +255,7 @@ export default class FeatureGraphicCommand extends Command {
           this.resolveBananaQuality(qualityInput);
         } else {
           const openaiQuality = this.resolveOpenAIQuality(qualityInput);
-          OpenAIService.validateGenerationOptions({
+          await OpenAIService.validateGenerationOptions({
             prompt: finalPrompt,
             model: openaiModel,
             quality: openaiQuality,

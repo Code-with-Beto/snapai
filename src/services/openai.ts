@@ -3,11 +3,16 @@ import { ConfigService } from "./config.js";
 import type { IconGenerationOptions, OpenAIImageModel } from "../types.js";
 import type { ImageGenerateParams } from "openai/resources/images.js";
 
+const OPENAI_API_BASE_URL = "https://api.openai.com/v1";
+const NATIVE_DEFAULT_IMAGE_MODEL = "gpt-image-2.6-flare";
+const COMPATIBLE_DEFAULT_IMAGE_MODEL = "gpt-2";
+
 export class OpenAIService {
   /**
    * SnapAI model aliases (CLI-facing) → OpenAI model IDs.
    *
-   * - gpt-2: current default and friendly alias for OpenAI GPT Image 2
+   * - gpt-image-2.6-flare: default on the direct OpenAI API
+   * - gpt-2: legacy GPT Image 2 alias, also the default on compatible endpoints
    * - gpt-1.5: previous default
    * - gpt-1: previous generation
    * - gpt-image-2: official GPT Image 2 model ID
@@ -16,6 +21,7 @@ export class OpenAIService {
     OpenAIImageModel,
     string
   > = {
+    "gpt-image-2.6-flare": NATIVE_DEFAULT_IMAGE_MODEL,
     gpt: "gpt-image-2",
     "gpt-1": "gpt-image-1",
     "gpt-1.5": "gpt-image-1.5",
@@ -29,6 +35,28 @@ export class OpenAIService {
     "gpt-image-2-2026-04-21",
   ]);
 
+  private static async getBaseURL(): Promise<string | undefined> {
+    return (
+      process.env.OPENAI_BASE_URL ||
+      (await ConfigService.get("openai_base_url")) ||
+      undefined
+    );
+  }
+
+  /** Resolve the implicit model for the endpoint the CLI will actually call. */
+  static async getDefaultImageModel(): Promise<OpenAIImageModel> {
+    const baseURL = await this.getBaseURL();
+    return !baseURL || baseURL.replace(/\/+$/, "") === OPENAI_API_BASE_URL
+      ? NATIVE_DEFAULT_IMAGE_MODEL
+      : COMPATIBLE_DEFAULT_IMAGE_MODEL;
+  }
+
+  private static async resolveModel(
+    model?: OpenAIImageModel
+  ): Promise<OpenAIImageModel> {
+    return !model || model === "gpt" ? this.getDefaultImageModel() : model;
+  }
+
   private static async getClient(apiKeyOverride?: string): Promise<OpenAI> {
     const apiKey =
       apiKeyOverride ||
@@ -41,21 +69,15 @@ export class OpenAIService {
         "OpenAI API key not configured. Use SNAPAI_API_KEY / OPENAI_API_KEY, or run: snapai config --openai-api-key YOUR_KEY"
       );
     }
-    // Same precedence as the API key: env var first, then local config.
-    const baseURL =
-      process.env.OPENAI_BASE_URL ||
-      (await ConfigService.get("openai_base_url"));
-
     return new OpenAI({
-      apiKey: apiKey,
-      baseURL: baseURL || undefined,
+      apiKey,
+      baseURL: await this.getBaseURL(),
     });
   }
 
   static async generateIcon(options: IconGenerationOptions): Promise<string[]> {
     const {
       prompt,
-      model = "gpt-2",
       quality = "auto",
       background = "auto",
       outputFormat = "png",
@@ -64,6 +86,7 @@ export class OpenAIService {
       moderation = "auto",
     } = options;
     const size = options.size ?? this.FIXED_SIZE;
+    const model = await this.resolveModel(options.model);
 
     // Validate model-specific parameters
     this.validateModelParameters(
@@ -120,9 +143,11 @@ export class OpenAIService {
    * Validate an image request without creating an API client or spending credits.
    * Used by prompt-only mode so its behavior matches a real generation.
    */
-  static validateGenerationOptions(options: IconGenerationOptions): void {
+  static async validateGenerationOptions(
+    options: IconGenerationOptions
+  ): Promise<void> {
     this.validateModelParameters(
-      options.model ?? "gpt-2",
+      await this.resolveModel(options.model),
       options.quality ?? "auto",
       options.numImages ?? 1,
       options.background ?? "auto",
@@ -133,9 +158,15 @@ export class OpenAIService {
     );
   }
 
-  static isGptImage2Model(model: OpenAIImageModel): boolean {
-    return this.GPT_IMAGE_2_MODEL_IDS.has(
-      this.resolveOpenAIImageModelId(model)
+  /** Whether the model supports image dimensions outside the standard presets. */
+  static supportsCustomSize(model: OpenAIImageModel): boolean {
+    return this.supportsCustomSizeId(this.resolveOpenAIImageModelId(model));
+  }
+
+  private static supportsCustomSizeId(modelId: string): boolean {
+    return (
+      modelId === NATIVE_DEFAULT_IMAGE_MODEL ||
+      this.GPT_IMAGE_2_MODEL_IDS.has(modelId)
     );
   }
 
@@ -217,7 +248,7 @@ export class OpenAIService {
       "1024x1536",
     ];
 
-    if (!this.GPT_IMAGE_2_MODEL_IDS.has(resolvedModelId)) {
+    if (!this.supportsCustomSizeId(resolvedModelId)) {
       if (!standardSizes.includes(normalizedSize)) {
         throw new Error(
           `Invalid size "${size}" for model "${resolvedModelId}". Valid sizes: ${standardSizes.join(

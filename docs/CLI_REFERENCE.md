@@ -12,7 +12,7 @@ Generates square app icon artwork at `1024x1024`.
 | --- | --- | --- | --- |
 | `--prompt` | `-p` | Required | Description of the artwork to generate |
 | `--output` | `-o` | `./assets` | Output directory |
-| `--model` | `-m` | `gpt-2` | `gpt-2`, `gpt-1.5`, `gpt-1`, `banana`, or `banana-2`; official GPT Image 2 IDs are also accepted |
+| `--model` | `-m` | `gpt` | `gpt-image-2.6-flare`, `gpt-2`, `gpt-1.5`, `gpt-1`, `banana`, or `banana-2`; official GPT Image 2 IDs are also accepted |
 | `--quality` | `-q` | `auto` | OpenAI: `auto`, `high`, `medium`, `low`; Banana Pro: `1k`, `2k`, `4k` |
 | `--background` | `-b` | `auto` | `transparent`, `opaque`, or `auto` for OpenAI |
 | `--output-format` | `-f` | `png` | `png`, `jpeg`, or `webp` for OpenAI |
@@ -36,7 +36,7 @@ Notes:
 - Output compression is only supported with JPEG and WebP.
 - Regular `banana` and `banana-2` support `-n 1`.
 - `banana-2` uses 1K output. `--thinking` is ignored by every other model.
-- The legacy `gpt` alias follows the current OpenAI default (`gpt-2`); `--api-key` and `--num-images` remain hidden for backward compatibility.
+- The `gpt` alias uses `gpt-image-2.6-flare` on the direct OpenAI API and `gpt-2` with a custom base URL. `--api-key` and `--num-images` remain hidden for backward compatibility.
 
 ## `snapai feature-graphic`
 
@@ -48,7 +48,7 @@ Generates Google Play feature graphics at `1024x500`.
 | --- | --- | --- | --- |
 | `--prompt` | `-p` | Required | Description of the feature graphic |
 | `--output` | `-o` | `./assets` | Output directory |
-| `--model` | `-m` | `gpt-2` | `gpt-2`, `gpt-1.5`, `gpt-1`, `banana`, or `banana-2`; official GPT Image 2 IDs are also accepted |
+| `--model` | `-m` | `gpt` | `gpt-image-2.6-flare`, `gpt-2`, `gpt-1.5`, `gpt-1`, `banana`, or `banana-2`; official GPT Image 2 IDs are also accepted |
 | `--quality` | `-q` | `auto` | Quality level supported by the selected model |
 | `--output-format` | `-f` | `png` | `png` or `jpeg` |
 | `--output-compression` |  | API: `100` | Compression from 0 to 100 for OpenAI JPEG |
@@ -68,7 +68,7 @@ Generates Google Play feature graphics at `1024x500`.
 Notes:
 
 - WebP is intentionally unavailable for Google Play feature graphics.
-- `gpt-2` maps to `gpt-image-2` and uses a native `1280x640` generation size before final resizing.
+- `gpt-image-2.6-flare` and `gpt-2` use a native `1280x640` generation size before final resizing.
 - Output compression is only supported with JPEG.
 - Regular `banana` and `banana-2` support `-n 1`.
 
