@@ -46,7 +46,7 @@ export class OpenAIService {
   /** Resolve the implicit model for the endpoint the CLI will actually call. */
   static async getDefaultImageModel(): Promise<OpenAIImageModel> {
     const baseURL = await this.getBaseURL();
-    return !baseURL || baseURL.replace(//+$/, "") === OPENAI_API_BASE_URL
+    return !baseURL || baseURL.replace(/\/+$/, "") === OPENAI_API_BASE_URL
       ? NATIVE_DEFAULT_IMAGE_MODEL
       : COMPATIBLE_DEFAULT_IMAGE_MODEL;
   }
